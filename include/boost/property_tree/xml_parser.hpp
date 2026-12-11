@@ -12,6 +12,7 @@
 #define BOOST_PROPERTY_TREE_XML_PARSER_HPP_INCLUDED
 
 #include <boost/property_tree/ptree.hpp>
+#include <boost/property_tree/detail/file_parser_utils.hpp>
 #include <boost/property_tree/detail/xml_parser_write.hpp>
 #include <boost/property_tree/detail/xml_parser_error.hpp>
 #include <boost/property_tree/detail/xml_parser_writer_settings.hpp>
@@ -78,10 +79,8 @@ namespace boost { namespace property_tree { namespace xml_parser
         BOOST_ASSERT(validate_flags(flags));
         std::basic_ifstream<typename Ptree::key_type::value_type>
             stream(filename.c_str());
-        if (!stream)
-            BOOST_PROPERTY_TREE_THROW(xml_parser_error(
-                "cannot open file", filename, 0));
-        stream.imbue(loc);
+        property_tree::detail::prepare_file_stream<xml_parser_error>(
+            stream, filename, loc, "cannot open file", BOOST_CURRENT_LOCATION);
         read_xml_internal(stream, pt, flags, filename);
     }
 
@@ -130,10 +129,8 @@ namespace boost { namespace property_tree { namespace xml_parser
     {
         std::basic_ofstream<typename Ptree::key_type::value_type>
             stream(filename.c_str());
-        if (!stream)
-            BOOST_PROPERTY_TREE_THROW(xml_parser_error(
-                "cannot open file", filename, 0));
-        stream.imbue(loc);
+        property_tree::detail::prepare_file_stream<xml_parser_error>(
+            stream, filename, loc, "cannot open file", BOOST_CURRENT_LOCATION);
         write_xml_internal(stream, pt, filename, settings);
     }
 

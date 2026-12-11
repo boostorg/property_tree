@@ -11,6 +11,7 @@
 #define BOOST_PROPERTY_TREE_INFO_PARSER_HPP_INCLUDED
 
 #include <boost/property_tree/ptree.hpp>
+#include <boost/property_tree/detail/file_parser_utils.hpp>
 #include <boost/property_tree/detail/info_parser_error.hpp>
 #include <boost/property_tree/detail/info_parser_writer_settings.hpp>
 #include <boost/property_tree/detail/info_parser_read.hpp>
@@ -64,11 +65,8 @@ namespace boost { namespace property_tree { namespace info_parser
     {
         std::basic_ifstream<typename Ptree::key_type::value_type>
             stream(filename.c_str());
-        if (!stream) {
-            BOOST_PROPERTY_TREE_THROW(info_parser_error(
-                "cannot open file for reading", filename, 0));
-        }
-        stream.imbue(loc);
+        property_tree::detail::prepare_file_stream<info_parser_error>(
+            stream, filename, loc, "cannot open file for reading", BOOST_CURRENT_LOCATION);
         Ptree local;
         read_info_internal(stream, local, filename, 0);
         pt.swap(local);
@@ -129,11 +127,8 @@ namespace boost { namespace property_tree { namespace info_parser
     {
         std::basic_ofstream<typename Ptree::key_type::value_type>
             stream(filename.c_str());
-        if (!stream) {
-            BOOST_PROPERTY_TREE_THROW(info_parser_error(
-                "cannot open file for writing", filename, 0));
-        }
-        stream.imbue(loc);
+        property_tree::detail::prepare_file_stream<info_parser_error>(
+            stream, filename, loc, "cannot open file for writing", BOOST_CURRENT_LOCATION);
         write_info_internal(stream, pt, filename, settings);
     }
 
