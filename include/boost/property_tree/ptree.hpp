@@ -497,6 +497,9 @@ namespace boost { namespace property_tree
         // container type within the class.
         void* m_children;
 
+        // Find a node without consuming the caller's path.
+        self_type* find_child(const path_type& path) const;
+
         // Getter tree-walk. Not const-safe! Gets the node the path refers to,
         // or null. Destroys p's value.
         self_type* walk_path(path_type& p) const;
