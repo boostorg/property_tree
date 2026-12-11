@@ -572,8 +572,7 @@ namespace boost { namespace property_tree
     basic_ptree<K, D, C> &
         basic_ptree<K, D, C>::get_child(const path_type &path)
     {
-        path_type p(path);
-        self_type *n = walk_path(p);
+        self_type *n = find_child(path);
         if (!n) {
             BOOST_PROPERTY_TREE_THROW(ptree_bad_path("No such node", path));
         }
@@ -592,8 +591,7 @@ namespace boost { namespace property_tree
         basic_ptree<K, D, C>::get_child(const path_type &path,
                                         self_type &default_value)
     {
-        path_type p(path);
-        self_type *n = walk_path(p);
+        self_type *n = find_child(path);
         return n ? *n : default_value;
     }
 
@@ -611,8 +609,7 @@ namespace boost { namespace property_tree
     optional<basic_ptree<K, D, C> &>
         basic_ptree<K, D, C>::get_child_optional(const path_type &path)
     {
-        path_type p(path);
-        self_type *n = walk_path(p);
+        self_type *n = find_child(path);
         if (!n) {
             return optional<self_type&>();
         }
@@ -623,8 +620,7 @@ namespace boost { namespace property_tree
     optional<const basic_ptree<K, D, C> &>
         basic_ptree<K, D, C>::get_child_optional(const path_type &path) const
     {
-        path_type p(path);
-        self_type *n = walk_path(p);
+        self_type *n = find_child(path);
         if (!n) {
             return optional<const self_type&>();
         }
@@ -881,6 +877,14 @@ namespace boost { namespace property_tree
                    typename translator_between<data_type, Type>::type());
     }
 
+
+    template<class K, class D, class C> inline
+    basic_ptree<K, D, C> *
+    basic_ptree<K, D, C>::find_child(const path_type &path) const
+    {
+        path_type p(path);
+        return walk_path(p);
+    }
 
     template<class K, class D, class C>
     basic_ptree<K, D, C> *

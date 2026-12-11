@@ -21,14 +21,7 @@ namespace boost { namespace property_tree { namespace xml_parser
     template<class Str>
     Str widen(const char *text)
     {
-        typedef typename Str::value_type Ch;
-        Str result;
-        while (*text)
-        {
-            result += Ch(*text);
-            ++text;
-        }
-        return result;
+        return property_tree::detail::widen<Str>(text);
     }
 
     //! Xml writer settings. The default settings lead to no pretty printing.

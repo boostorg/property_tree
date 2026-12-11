@@ -12,6 +12,7 @@
 #define BOOST_PROPERTY_TREE_INI_PARSER_HPP_INCLUDED
 
 #include <boost/property_tree/ptree.hpp>
+#include <boost/property_tree/detail/file_parser_utils.hpp>
 #include <boost/property_tree/detail/ptree_utils.hpp>
 #include <boost/property_tree/detail/file_parser_error.hpp>
 #include <fstream>
@@ -161,10 +162,8 @@ namespace boost { namespace property_tree { namespace ini_parser
     {
         std::basic_ifstream<typename Ptree::key_type::value_type>
             stream(filename.c_str());
-        if (!stream)
-            BOOST_PROPERTY_TREE_THROW(ini_parser_error(
-                "cannot open file", filename, 0));
-        stream.imbue(loc);
+        property_tree::detail::prepare_file_stream<ini_parser_error>(
+            stream, filename, loc, "cannot open file", BOOST_CURRENT_LOCATION);
         try {
             read_ini(stream, pt);
         }
@@ -309,10 +308,8 @@ namespace boost { namespace property_tree { namespace ini_parser
     {
         std::basic_ofstream<typename Ptree::key_type::value_type>
             stream(filename.c_str());
-        if (!stream)
-            BOOST_PROPERTY_TREE_THROW(ini_parser_error(
-                "cannot open file", filename, 0));
-        stream.imbue(loc);
+        property_tree::detail::prepare_file_stream<ini_parser_error>(
+            stream, filename, loc, "cannot open file", BOOST_CURRENT_LOCATION);
         try {
             write_ini(stream, pt, flags);
         }
