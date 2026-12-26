@@ -9,6 +9,7 @@
 // ----------------------------------------------------------------------------
 
 #include "test_utils.hpp"
+#include <boost/core/default_allocator.hpp>
 #include <boost/property_tree/json_parser.hpp>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -405,6 +406,19 @@ void test_json_parser()
 
 }
 
+void test_custom_allocator()
+{
+    typedef std::basic_string<char, std::char_traits<char>,
+                              boost::default_allocator<char> > Str;
+    boost::property_tree::basic_ptree<Str, Str> tree;
+    const char *json = "{\"a\\\"b\":[\"two words\",\"line\\nbreak\"]}";
+    std::istringstream in(json);
+    std::ostringstream out;
+    boost::property_tree::read_json(in, tree);
+    boost::property_tree::write_json(out, tree, false);
+    BOOST_TEST(out.str() == json);
+}
+
 void test_escaping_utf8()
 {
     // This is cyrillic text encoded as UTF-8
@@ -433,6 +447,7 @@ int main(int , char *[])
     using namespace boost::property_tree;
     test_json_parser<ptree>();
     test_json_parser<iptree>();
+    test_custom_allocator();
     test_escaping_utf8();
 #ifndef BOOST_NO_CWCHAR
     test_json_parser<wptree>();
