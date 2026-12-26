@@ -22,12 +22,14 @@ namespace boost { namespace property_tree { namespace json_parser
 {
 
     // Create necessary escape sequences from illegal characters
-    template<class Ch>
-    std::basic_string<Ch> create_escapes(const std::basic_string<Ch> &s)
+    template<class Ch, class Traits, class Alloc>
+    std::basic_string<Ch, Traits, Alloc>
+    create_escapes(const std::basic_string<Ch, Traits, Alloc> &s)
     {
-        std::basic_string<Ch> result;
-        typename std::basic_string<Ch>::const_iterator b = s.begin();
-        typename std::basic_string<Ch>::const_iterator e = s.end();
+        typedef std::basic_string<Ch, Traits, Alloc> Str;
+        Str result(s.get_allocator());
+        typename Str::const_iterator b = s.begin();
+        typename Str::const_iterator e = s.end();
         while (b != e)
         {
             typedef typename make_unsigned<Ch>::type UCh;
@@ -71,8 +73,8 @@ namespace boost { namespace property_tree { namespace json_parser
                            int indent, bool pretty)
     {
 
-        typedef typename Ptree::key_type::value_type Ch;
-        typedef typename std::basic_string<Ch> Str;
+        typedef typename Ptree::key_type Str;
+        typedef typename Str::value_type Ch;
 
         // Value or object or array
         if (indent > 0 && pt.empty())
@@ -127,8 +129,7 @@ namespace boost { namespace property_tree { namespace json_parser
     bool verify_json(const Ptree &pt, int depth)
     {
 
-        typedef typename Ptree::key_type::value_type Ch;
-        typedef typename std::basic_string<Ch> Str;
+        typedef typename Ptree::key_type Str;
 
         // Root ptree cannot have data
         if (depth == 0 && !pt.template get_value<Str>().empty())
